@@ -6,6 +6,13 @@ import { rateLimit } from "@/lib/security/rate-limit";
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  // Reject encoded or literal backslashes before authentication or route resolution.
+  if (/%5c|%255c|\\/i.test(pathname)) {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   const response = NextResponse.next({ request });
 
   if (pathname === "/api/stripe/webhook" || pathname === "/api/jobs/process") return response;
