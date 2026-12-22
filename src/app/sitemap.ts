@@ -3,7 +3,6 @@ import { GENRES, OCCASIONS } from "@/lib/constants";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: "", priority: 1, changeFrequency: "weekly" as const },
@@ -20,21 +19,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/legal/refunds", priority: 0.2, changeFrequency: "yearly" as const },
   ].map((r) => ({
     url: `${base}${r.path}`,
-    lastModified: now,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
 
   const occasionRoutes: MetadataRoute.Sitemap = OCCASIONS.map((o) => ({
     url: `${base}/occasions/${o.slug}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
   const genreRoutes: MetadataRoute.Sitemap = GENRES.filter((g) => g.slug !== "custom").map((g) => ({
     url: `${base}/genres/${g.slug}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.6,
   }));
