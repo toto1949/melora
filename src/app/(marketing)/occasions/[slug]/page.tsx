@@ -6,6 +6,22 @@ import { AudioPlayer } from "@/components/player/audio-player";
 import { getLocale, getMessages } from "@/lib/i18n";
 
 const giftGuides: Record<string, { title: string; intro: string; heading: string; details: string; faq: [string, string][] }> = {
+  "just-because": {
+    "title": "Last-Minute Digital Gift: A Personalized Song",
+    "intro": "Send a personalized song inspired by a real memory. A digital gift for someone you won’t see in person, or when there’s no time to ship a package.",
+    "heading": "Give them something only you could send",
+    "details": "Start with their name and one detail you couldn’t put in a gift card: a running joke, the meal they always make when you visit, or the first holiday you spent together. Add the line you want them to remember. When the song is ready, send the private listening link with a short note about the memory that inspired it.",
+    "faq": [
+      [
+        "Can I still make it personal if I’m short on time?",
+        "Yes. One specific memory and a sentence about why it matters are enough to get started. Listen to a public example if you’re not sure which style to choose."
+      ],
+      [
+        "What if I need a gift for a specific day?",
+        "This is a digital gift, so nothing has to ship. Creation time can vary, so allow time to listen before sharing and don’t count on a specific delivery deadline."
+      ]
+    ]
+  },
   "birthday": {
     "title": "Personalized Birthday Song Gift",
     "intro": "Turn an inside joke, a favorite memory, or a birthday message into a song made just for them.",
@@ -113,6 +129,13 @@ export default async function OccasionPage({ params }: { params: Promise<{ slug:
               <h2 className="font-display text-3xl text-navy">{guide.heading}</h2>
               <p className="mt-3 prose-muted">{guide.details}</p>
             </div>
+            {slug === "just-because" && (
+              <div id="holiday-gift">
+                <h2 className="font-display text-3xl text-navy">A digital holiday gift for someone far away</h2>
+                <p className="mt-3 prose-muted">Think of a holiday tradition you share: a dish you make every year, a toast everyone knows, or the song that always comes on during the drive home. Use that detail to make the gift feel like it came from you. Send the listening link by text once it’s ready, or play the song together on a video call.</p>
+                <p className="mt-4"><Link href="/examples" className="underline">Listen to public sample songs</Link></p>
+              </div>
+            )}
             {slug === "anniversary" && (
               <div id="valentines-day">
                 <h2 className="font-display text-3xl text-navy">A personalized song for Valentine’s Day</h2>
