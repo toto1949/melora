@@ -4,6 +4,7 @@ import { OCCASIONS } from "@/lib/constants";
 import { listSamples } from "@/lib/db/repository";
 import { AudioPlayer } from "@/components/player/audio-player";
 import { getLocale, getMessages } from "@/lib/i18n";
+import { getOccasionBuyingGuide, occasionOfferSummary } from "@/lib/occasion-buying-guide";
 
 const giftGuides: Record<string, { title: string; intro: string; heading: string; details: string; faq: [string, string][] }> = {
   "just-because": {
@@ -80,10 +81,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const occasion = OCCASIONS.find((o) => o.slug === slug);
   if (!occasion) return {};
+  const locale = await getLocale();
   const guide = giftGuides[slug];
+  const buyingGuide = getOccasionBuyingGuide(slug, locale);
   return {
-    title: guide?.title ?? `Personalized ${occasion.name} Songs`,
-    description: guide?.intro ?? `${occasion.description} Create a custom ${occasion.name.toLowerCase()} song from your memories with Memories to Melody.`,
+    title: buyingGuide?.title ?? guide?.title ?? `Personalized ${occasion.name} Songs`,
+    description: buyingGuide?.description ?? guide?.intro ?? `${occasion.description} Create a custom ${occasion.name.toLowerCase()} song from your memories with Memories to Melody.`,
     alternates: { canonical: `/occasions/${occasion.slug}` },
   };
 }
@@ -94,6 +97,7 @@ export default async function OccasionPage({ params }: { params: Promise<{ slug:
   if (!occasion) notFound();
   const [samplesList, messages, locale] = await Promise.all([listSamples(), getMessages(), getLocale()]);
   const guide = locale === "en" ? giftGuides[slug] : undefined;
+  const buyingGuide = getOccasionBuyingGuide(slug, locale);
   const samples = samplesList.filter((s) => s.occasion === slug);
   const copy = messages.occasions;
   const localized = copy.items[occasion.slug];
@@ -102,11 +106,15 @@ export default async function OccasionPage({ params }: { params: Promise<{ slug:
     <section className="section-pad">
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-gold">{copy.detailEyebrow}</p>
-        <h1 className="mt-2 font-display text-4xl text-navy md:text-6xl">{guide?.title ?? localized.name}</h1>
-        <p className="mt-4 max-w-2xl prose-muted text-lg">{guide?.intro ?? localized.description}</p>
-        <Link href={`/studio?occasion=${occasion.slug}`} className="btn-primary mt-8 inline-flex">
-          {copy.createPrefix} {localized.name} {copy.createSuffix}
-        </Link>
+        <h1 className="mt-2 font-display text-4xl text-navy md:text-6xl">{buyingGuide?.title ?? guide?.title ?? localized.name}</h1>
+        <p className="mt-4 max-w-2xl prose-muted text-lg">{buyingGuide?.intro ?? guide?.intro ?? localized.description}</p>
+        {guide && <p className="mt-4 max-w-2xl prose-muted">{occasionOfferSummary()}</p>}
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Link href={`/studio?occasion=${occasion.slug}`} className="btn-primary inline-flex">
+            {guide ? "Create your song" : `${copy.createPrefix} ${localized.name} ${copy.createSuffix}`}
+          </Link>
+          {guide && <Link href="/examples" className="text-navy underline">Hear public sample songs</Link>}
+        </div>
         {samples.length ? (
           <div className="mt-12 grid gap-5 lg:grid-cols-2">
             {samples.map((sample) => (
@@ -129,6 +137,16 @@ export default async function OccasionPage({ params }: { params: Promise<{ slug:
               <h2 className="font-display text-3xl text-navy">{guide.heading}</h2>
               <p className="mt-3 prose-muted">{guide.details}</p>
             </div>
+            {buyingGuide && (
+              <div id={buyingGuide.section.id}>
+                <h2 className="font-display text-3xl text-navy">{buyingGuide.section.heading}</h2>
+                <p className="mt-3 prose-muted">{buyingGuide.section.details}</p>
+                <ul className="mt-4 list-disc space-y-2 pl-6 prose-muted">
+                  {buyingGuide.section.prompts.map((prompt) => <li key={prompt}>{prompt}</li>)}
+                </ul>
+                <Link href={`/studio?occasion=${occasion.slug}`} className="btn-primary mt-6 inline-flex">Make this gift personal</Link>
+              </div>
+            )}
             {slug === "just-because" && (
               <div id="holiday-gift">
                 <h2 className="font-display text-3xl text-navy">A digital holiday gift for someone far away</h2>
